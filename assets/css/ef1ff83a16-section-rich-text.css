@@ -1,0 +1,29 @@
+.rich-text__blocks {
+  width: 100%;
+  max-width: min(90rem, 100%);
+  gap: 1.6rem;
+}
+.rich-text__blocks--center {
+  margin-inline: auto;
+}
+.rich-text__blocks--right {
+  margin-inline-start: auto;
+}
+.rich-text .rich-text__blocks.flex-column-content > * {
+  min-width: 0;
+  margin: 0;
+}
+.rich-text .rich-text__blocks.flex-column-content .block-heading {
+  width: 100%;
+  max-width: 100%;
+}
+.rich-text .rich-text__blocks.flex-column-content .block-description {
+  max-width: min(45rem, 100%);
+}
+.rich-text .rich-text__blocks.flex-column-content .block-description p,
+.rich-text .rich-text__blocks.flex-column-content .block-description li {
+  text-wrap: pretty;
+}
+.rich-text .rich-text__blocks.flex-column-content .block-rating {
+  max-width: min(60rem, 100%);
+}
