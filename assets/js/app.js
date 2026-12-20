@@ -25,6 +25,9 @@
 
   // Serve mirrored quick-view product fragments for the four homepage products.
   const nativeFetch = window.fetch.bind(window);
+  const appScript = document.currentScript || document.querySelector('script[src*="assets/js/app.js"]');
+  const CLONE_ROOT = appScript ? new URL('../../', appScript.src) : new URL('/', window.location.href);
+  const localAsset = (path) => new URL(path, CLONE_ROOT).href;
 
   const variantToSlug = {
     '55498461806929': 'antioxidant-defense-blend',
@@ -36,8 +39,8 @@
   async function loadCartSnippet(slug) {
     if (!cartSnippetCache[slug]) {
       cartSnippetCache[slug] = Promise.all([
-        nativeFetch(`snippets/cart/${slug}-drawer.html`).then(r => r.text()),
-        nativeFetch(`snippets/cart/${slug}-icon.html`).then(r => r.text())
+        nativeFetch(localAsset(`snippets/cart/${slug}-drawer.html`)).then(r => r.text()),
+        nativeFetch(localAsset(`snippets/cart/${slug}-icon.html`)).then(r => r.text())
       ]).then(([drawer, icon]) => ({ drawer, icon }));
     }
     return cartSnippetCache[slug];
@@ -47,8 +50,8 @@
   async function loadEmptyCartSnippet() {
     if (!emptyCartSnippet) {
       emptyCartSnippet = Promise.all([
-        nativeFetch('snippets/cart/empty-drawer.html').then(r => r.text()),
-        nativeFetch('snippets/cart/empty-icon.html').then(r => r.text())
+        nativeFetch(localAsset('snippets/cart/empty-drawer.html')).then(r => r.text()),
+        nativeFetch(localAsset('snippets/cart/empty-icon.html')).then(r => r.text())
       ]).then(([drawer, icon]) => ({ drawer, icon }));
     }
     return emptyCartSnippet;
@@ -169,11 +172,11 @@
           if (/green/.test(query)) name = 'green';
           else if (/powder|collagen|glow/.test(query)) name = 'powder';
           else if (/blend|antioxidant|dopamine|lymphatic|release/.test(query)) name = 'blend';
-          return nativeFetch(`snippets/search/${name}.html`);
+          return nativeFetch(localAsset(`snippets/search/${name}.html`));
         }
         const match = url.pathname.match(/^\/products\/([^/]+)\/?$/);
         if (match && quickViewSlugs.has(match[1])) {
-          return nativeFetch(`snippets/quickview/${match[1]}.html`, init);
+          return nativeFetch(localAsset(`snippets/quickview/${match[1]}.html`), init);
         }
       }
     } catch (e) { /* fall through to native fetch */ }
@@ -209,11 +212,14 @@
     }
   }, true);
 
-  // The replica covers the homepage only: keep internal storefront links from
-  // navigating to missing local pages while preserving their original paths.
+  // Keep internal storefront links from navigating to pages that have not been
+  // mirrored yet while preserving their original paths. Routes that do exist
+  // locally (home and /pages/about) are allowed to navigate.
   document.addEventListener('click', function (event) {
     const link = event.target.closest && event.target.closest('a[data-original-href]');
     if (!link) return;
+    const original = link.getAttribute('data-original-href') || '';
+    if (original === '/' || original === '/pages/about' || original === '/pages/about/') return;
     event.preventDefault();
   });
 })();
